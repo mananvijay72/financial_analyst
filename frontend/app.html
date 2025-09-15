@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Financial Analysis Assistant</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; color: #333;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      width: 100%; max-width: 900px; padding: 40px;
+      transition: all 0.3s ease;
+    }
+    .container:hover { transform: translateY(-5px); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);}
+    .header { text-align: center; margin-bottom: 40px; }
+    .header h1 {
+      font-size: 2.5rem; font-weight: 700;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .header p { font-size: 1.1rem; color: #666; opacity: 0;
+      animation: fadeInUp 0.6s ease forwards 0.3s; }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .input-section { margin-bottom: 30px; }
+    .input-field {
+      width: 100%; padding: 18px 24px;
+      border: 2px solid #e1e5e9; border-radius: 16px;
+      font-size: 1rem; transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.8);
+      resize: vertical; min-height: 120px; font-family: inherit;
+    }
+    .input-field:focus {
+      outline: none; border-color: #667eea; background: white;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      transform: translateY(-2px);
+    }
+    .submit-btn {
+      width: 100%; padding: 18px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white; border: none; border-radius: 16px;
+      font-size: 1.1rem; font-weight: 600;
+      cursor: pointer; transition: all 0.3s ease;
+      position: relative; overflow: hidden;
+    }
+    .submit-btn:hover { transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);}
+    .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    .loading-spinner {
+      display: none; width: 24px; height: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%; border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin-right: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg);} }
+    .results-section { margin-top: 30px; opacity: 0; transform: translateY(20px);
+      transition: all 0.5s ease; }
+    .results-section.show { opacity: 1; transform: translateY(0); }
+    .result-card {
+      background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+      border-radius: 16px; padding: 30px;
+      border-left: 5px solid #667eea; position: relative;
+    }
+    .result-title { font-size: 1.3rem; font-weight: 600;
+      color: #2d3748; margin-bottom: 15px; display: flex; align-items: center; }
+    .result-title::before { content: '📊'; margin-right: 10px; font-size: 1.5rem; }
+    .result-content {
+      font-size: 1rem; line-height: 1.7; color: #4a5568;
+      white-space: pre-wrap; background: white; padding: 20px;
+      border-radius: 12px; border: 1px solid #e2e8f0;
+    }
+    .error-card { background: linear-gradient(135deg, #fed7d7, #feb2b2);
+      border-left-color: #e53e3e;}
+    .error-card .result-title::before { content: '⚠️'; }
+    .examples { margin-top: 30px; padding: 25px;
+      background: rgba(102, 126, 234, 0.05);
+      border-radius: 16px; border: 1px dashed rgba(102, 126, 234, 0.3); }
+    .example-item { background: white; padding: 12px 16px;
+      margin: 8px 0; border-radius: 10px; cursor: pointer;
+      border: 1px solid #e2e8f0; }
+    .example-item:hover { background: #f7fafc; transform: translateX(5px);
+      border-color: #667eea;}
+    .status-indicator {
+      position: fixed; top: 20px; right: 20px;
+      padding: 10px 20px; border-radius: 25px;
+      font-weight: 600; font-size: 0.9rem;
+      opacity: 0; transform: translateY(-50px);
+      transition: all 0.3s ease;
+    }
+    .status-indicator.show { opacity: 1; transform: translateY(0);}
+    .status-indicator.success { background: #c6f6d5;
+      color: #276749; border: 1px solid #9ae6b4;}
+    .status-indicator.error { background: #fed7d7;
+      color: #c53030; border: 1px solid #feb2b2;}
+    @media (max-width: 768px) {
+      .container { margin: 10px; padding: 25px; }
+      .header h1 { font-size: 2rem; }
+      .input-field { padding: 15px 20px; min-height: 100px; }
+      .submit-btn { padding: 15px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Financial Analysis Assistant</h1>
+      <p>Get comprehensive market analysis combining technical indicators, sentiment data, and quantitative insights</p>
+    </div>
+
+    <div class="input-section">
+      <textarea id="promptInput" class="input-field"
+        placeholder="Ask about stocks or crypto... e.g., 'Should I buy AAPL now?'"></textarea>
+      <button id="analyzeBtn" class="submit-btn">
+        <div class="loading-spinner" id="loadingSpinner"></div>
+        <span id="btnText">Analyze Market</span>
+      </button>
+    </div>
+
+    <div class="results-section" id="resultsSection">
+      <div class="result-card" id="resultCard">
+        <div class="result-title">Analysis Results</div>
+        <div class="result-content" id="resultContent"></div>
+      </div>
+      <!-- Chart container -->
+      <div id="chartContainer" style="margin-top:20px; height:500px;"></div>
+    </div>
+
+    <div class="examples">
+      <h3>💡 Example Questions</h3>
+      <div class="example-item" onclick="fillExample('Is it a good time to buy Tesla stock?')">
+        "Is it a good time to buy Tesla stock?"
+      </div>
+      <div class="example-item" onclick="fillExample('What is the technical outlook for Bitcoin this week?')">
+        "What is the technical outlook for Bitcoin this week?"
+      </div>
+    </div>
+  </div>
+
+  <div class="status-indicator" id="statusIndicator"></div>
+
+  <!-- Plotly.js -->
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+  <script>
+    const API_URL = 'http://localhost:8000/ask';
+    const promptInput = document.getElementById('promptInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const btnText = document.getElementById('btnText');
+    const resultsSection = document.getElementById('resultsSection');
+    const resultCard = document.getElementById('resultCard');
+    const resultContent = document.getElementById('resultContent');
+    const statusIndicator = document.getElementById('statusIndicator');
+
+    promptInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = this.scrollHeight + 'px';
+    });
+
+    analyzeBtn.addEventListener('click', handleAnalysis);
+
+    async function handleAnalysis() {
+      const prompt = promptInput.value.trim();
+      if (!prompt) {
+        showStatus('Please enter a question about stocks or crypto', 'error');
+        return;
+      }
+
+      setLoadingState(true);
+      hideResults();
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: prompt })
+        });
+
+        if (!response.ok) throw new Error("API request failed");
+        const data = await response.json();
+        displayResults(data);
+        showStatus('Analysis completed successfully!', 'success');
+      } catch (err) {
+        console.error(err);
+        displayError(err.message);
+        showStatus('Analysis failed. Please try again.', 'error');
+      } finally {
+        setLoadingState(false);
+      }
+    }
+
+    function displayResults(apiResponse) {
+      resultContent.textContent = apiResponse.analysis;
+      resultCard.classList.remove('error-card');
+      resultsSection.classList.add('show');
+      if (apiResponse.data) drawChart(apiResponse.data);
+    }
+
+    function displayError(msg) {
+      resultContent.textContent = `Error: ${msg}`;
+      resultCard.classList.add('error-card');
+      resultsSection.classList.add('show');
+    }
+
+    function hideResults() { resultsSection.classList.remove('show'); }
+
+    function setLoadingState(isLoading) {
+      analyzeBtn.disabled = isLoading;
+      loadingSpinner.style.display = isLoading ? 'inline-block' : 'none';
+      btnText.textContent = isLoading ? 'Analyzing...' : 'Analyze Market';
+    }
+
+    function showStatus(message, type) {
+      statusIndicator.textContent = message;
+      statusIndicator.className = `status-indicator show ${type}`;
+      setTimeout(() => { statusIndicator.classList.remove('show'); }, 3000);
+    }
+
+    function fillExample(text) {
+      promptInput.value = text;
+      promptInput.style.height = 'auto';
+      promptInput.style.height = promptInput.scrollHeight + 'px';
+    }
+
+    // Draw chart with Plotly
+    function drawChart(data) {
+      const dates = Object.keys(data.close);
+      const open = Object.values(data.open);
+      const high = Object.values(data.high);
+      const low = Object.values(data.low);
+      const close = Object.values(data.close);
+      const volume = Object.values(data.volume);
+
+      const candleTrace = {
+        x: dates, open, high, low, close,
+        type: 'candlestick', name: 'Price',
+        increasing: {line: {color: '#26a69a'}},
+        decreasing: {line: {color: '#ef5350'}}
+      };
+
+      const volumeTrace = {
+        x: dates, y: volume, type: 'bar', name: 'Volume',
+        marker: { color: 'rgba(102,126,234,0.4)' },
+        yaxis: 'y2'
+      };
+
+      const layout = {
+        margin: { t: 30 },
+        xaxis: { rangeslider: { visible: false }},
+        yaxis: { title: 'Price' },
+        yaxis2: {
+          title: 'Volume', overlaying: 'y', side: 'right', showgrid: false
+        },
+        legend: { orientation: 'h' }
+      };
+
+      Plotly.newPlot('chartContainer', [candleTrace, volumeTrace], layout, {responsive: true});
+    }
+  </script>
+</body>
+</html>

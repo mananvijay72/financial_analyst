@@ -35,7 +35,6 @@ class NewsAnalyzer:
                 results.append({"title": entry.title, "link": entry.link, "error": str(e)})
 
         aggregated_res = self.aggregate_sentiment(results)
-        print(f"Aggregated sentiment for {symbol}: {aggregated_res}")
 
         return results, aggregated_res
 

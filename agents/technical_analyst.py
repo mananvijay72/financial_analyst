@@ -4,7 +4,6 @@ import numpy as np
 
 class TechnicalAnalyst():
     def analyze(self, price_data):
-        print("Price Data:", price_data.head())
         window_ma = min(20, len(price_data))
         window_rsi = min(14, len(price_data))
         ma = self.compute_ma(df=price_data, window=window_ma)

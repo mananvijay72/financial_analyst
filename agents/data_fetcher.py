@@ -13,10 +13,9 @@ class DataFetcher:
         """
         Fetch OHLCV data for stocks using Yahoo Finance.
         """
-        print(f"Fetching stock OHLC for {symbol} from {start} to {end}")
+        print(f"Fetching stock data for {symbol} from {start} to {end}")
         result = yf.download(symbol, start=start, end=end)
         result.columns = [col[0].lower() for col in result.columns]
-        print(f"Fetched {len(result)} rows of stock OHLC for {symbol}")
         return result
 
 
@@ -27,6 +26,7 @@ class DataFetcher:
         timeframe: e.g. "1d", "1h", "15m"
         limit: number of candles
         """
+        print(f"Fetching crypto data for {symbol} with timeframe {timeframe} and limit {limit}")
         exchange = ccxt.binance()
         ohlcv = exchange.fetch_ohlcv(symbol, timeframe=timeframe, limit=limit)
 
@@ -35,7 +35,7 @@ class DataFetcher:
             columns=["timestamp", "open", "high", "low", "close", "volume"]
         )
         df["timestamp"] = pd.to_datetime(df["timestamp"], unit="ms")
-        print(f"Fetched {len(df)} rows of crypto OHLC for {symbol} ({timeframe})")
+        print('fetched crypto data:', df.head())
         return df
 
 
