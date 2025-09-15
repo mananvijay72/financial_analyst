@@ -202,12 +202,18 @@
       }
     }
 
-    function displayResults(apiResponse) {
-      resultContent.textContent = apiResponse.analysis;
-      resultCard.classList.remove('error-card');
-      resultsSection.classList.add('show');
-      if (apiResponse.data) drawChart(apiResponse.data);
+  function displayResults(apiResponse) {
+    resultContent.textContent = apiResponse.analysis;
+    resultCard.classList.remove('error-card');
+    resultsSection.classList.add('show');
+    // Only draw chart if is_portfolio_balance is false
+    if (apiResponse.data && apiResponse.is_portfolio_balance === false) {
+      drawChart(apiResponse.data);
+    } else {
+      // Clear chart if not showing visualization
+      Plotly.purge('chartContainer');
     }
+  }
 
     function displayError(msg) {
       resultContent.textContent = `Error: ${msg}`;

@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pydantic
+yfinance
+pandas
+numpy
+requests
+pydantic-settings
+google-genai
+transformers
+ccxt

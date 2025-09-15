@@ -44,6 +44,7 @@ class OrchestratorAgent:
         'portfolio_json' is required if intent is balancing.
         """
         intent = self.classify_intent(prompt)
+        print('Classified intent:', intent)
         if not intent.is_quant or intent.confidence_score < 0.7:
             return None, "Prompt is not a quantitative finance task."
         if intent.is_balancing:
@@ -53,7 +54,8 @@ class OrchestratorAgent:
             result = self.portfolio_balancer.rebalance(portfolio_json)
             # Optionally, use LLM to pretty-format result/report
             summary = self.summarize_balancer_result(prompt, result)
-            return result, summary
+            print('Balancing result:', result)
+            return result, True , summary
         else:
             # Fallback to original quant analysis/report flow
             return self.handle_quant_report(prompt)
@@ -90,7 +92,7 @@ class OrchestratorAgent:
         )
         tech_analysis = self.technical_analyst.analyze(price_data=data)
         # Move the LLM "explain" logic here as well
-        return data, self.explain_quant_report(prompt, data, news_sentiment, aggregated_sentiment, tech_analysis)
+        return data, False, self.explain_quant_report(prompt, data, news_sentiment, aggregated_sentiment, tech_analysis)
 
     def explain_quant_report(self, user_prompt, data, news_sentiment, aggregated_sentiment, tech_analysis):
         prompt  = f"""
